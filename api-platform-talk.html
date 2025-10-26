@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+		<title>The Proper way to build REST APIs with API Platform</title>
+
+		<link rel="stylesheet" href="dist/reset.css">
+		<link rel="stylesheet" href="dist/reveal.css">
+		<link rel="stylesheet" href="dist/theme/black.css">
+
+		<!-- Theme used for syntax highlighted code -->
+		<link rel="stylesheet" href="plugin/highlight/monokai.css">
+
+		<style>
+			.reveal h1, .reveal h2, .reveal h3 {
+				text-transform: none;
+			}
+			.reveal pre {
+				width: 100%;
+			}
+			.reveal pre code {
+				max-height: 500px;
+			}
+			.reveal .slides section .fragment.highlight-current-blue.current-fragment {
+				color: #42affa;
+			}
+			.mermaid {
+				transform: scale(1.3);
+				transform-origin: center;
+			}
+			.mermaid svg {
+				max-width: 100%;
+				height: auto;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="reveal">
+			<div class="slides">
+
+			<!-- Title Slide -->
+			<section>
+				<div style="margin-top: 80px;">
+					<h1>The proper way to build REST APIs with ApiPlatform</h1>
+				</div>
+
+		<div style="position: absolute; bottom: -255px; right: -150px;">
+			<p style="font-size: 1.4em; margin: 0; padding: 0; line-height: 1.2;">
+				<strong style="background: linear-gradient(90deg, #42affa 0%, #ff6b6b 50%, #4ecdc4 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Imad Najmi</strong>
+				<br>
+			<span style="font-size: 0.5em; color: #888; display: block; margin-top: -5px;">Backend Developer</span>
+			</p>
+		</div>
+
+				<div style="position: absolute; top: -30px; right: -150px;">
+					<img src="assets/php-moroccoHorizontal-color.png" alt="PHP Morocco" style="height: 90px;">
+				</div>
+
+				<div style="position: absolute; bottom: -300px; left: -200px;">
+					<img src="assets/symfony-front.svg" alt="Symfony" style="height: 400px;">
+				</div>
+
+				<aside class="notes">
+					Hello everyone, and welcome! I'm excited to talk to you today about building REST APIs the proper way using API Platform.
+
+					Over the next 35 minutes, we're going to explore how API Platform can dramatically simplify your REST API development while maintaining best practices and industry standards.
+
+					Whether you're new to API Platform or have been using it for a while, I hope to share insights and best practices that will help you build better, more maintainable APIs.
+
+					Let's dive in!
+				</aside>
+			</section>
+
+				<!-- About Me -->
+				<section>
+					<h2>About Me</h2>
+					<div style="margin-top: 50px;">
+						<h3>Imad Najmi</h3>
+						<p style="font-size: 1.2em; margin-top: 30px;">Backend Developer(PHP & JS)</p>
+						<p style="margin-top: 30px;">Working for <strong>Passportscan Cloud</strong></p>
+						<p style="font-size: 0.9em; color: #888;">Check-in digitalization</p>
+
+						<div style="margin-top: 50px; display: flex; justify-content: center; gap: 40px; font-size: 1.1em;">
+							<a href="https://github.com/najmi9" target="_blank" style="color: #42affa; text-decoration: none;">
+								<span style="font-size: 1.5em;">🐙</span> GitHub: najmi9
+							</a>
+							<a href="https://www.linkedin.com/in/imad-najmi-673746200" target="_blank" style="color: #42affa; text-decoration: none;">
+								<span style="font-size: 1.5em;">💼</span> LinkedIn
+							</a>
+						</div>
+					</div>
+					<aside class="notes">
+						Before we start, let me briefly introduce myself. My name is Imad Najmi, and I'm a Web Developer mainly working with PHP and JavaScript.
+
+						Currently, I work for Passportscan Cloud, a company that provides digital check-in solutions for hotels worldwide.
+
+						Feel free to connect with me on GitHub or LinkedIn - my username is najmi9 on GitHub.
+
+						Alright, let's dive into the content!!
+					</aside>
+				</section>
+
+			<!-- About & Agenda -->
+		<section>
+			<h2>Agenda</h2>
+			<div style="margin-top: 70px; font-size: 1.1em; text-align: left; max-width: 800px; margin-left: auto; margin-right: auto;">
+				<p style="margin: 30px 0; padding-left: 30px; border-left: 4px solid #42affa;">
+					General REST API Best Practices
+				</p>
+				<p style="margin: 30px 0; padding-left: 30px; border-left: 4px solid #ff6b6b;">
+					API Platform-Specific Conventions
+				</p>
+				<p style="margin: 30px 0; padding-left: 30px; border-left: 4px solid #4ecdc4;">
+					Performance & Pitfalls to avoid
+				</p>
+			</div>
+			<aside class="notes">
+				I've divided this talk into three parts:
+
+				First: We start with general REST API best practices. This is our foundation - the fundamental principles that apply regardless of which framework or language you're using.
+
+				Second: We'll cover API Platform-specific conventions. This is where the magic happens. We'll see how API Platform takes those best practices and implements them automatically with significantly less code and a better developer experience. We'll explore features like validation, filtering, pagination, and custom operations.
+
+				Third: We'll dive into performance optimization, common pitfalls to avoid, and testing best practices. This is real-world advice that will help you build fast, secure, and maintainable APIs.
+
+				Let's dive into our first part!
+			</aside>
+		</section>
+
+
+				<!-- PART 1: General REST Best Practices -->
+				<section>
+					<section>
+						<h1>General REST API Best Practices</h1>
+						<aside class="notes">
+							Alright, let's dive into Part 1: General REST API Best Practices.
+
+							Even if you're going to use API Platform, it's crucial to understand the fundamentals of REST architecture. API Platform automates a lot, but it's built on these core principles. Understanding them will help you make better design decisions and troubleshoot issues when they arise.
+
+							These are framework-agnostic principles that apply whether you're using API Platform, Laravel, Django, Express, or any other framework. They're the foundation of good API design.
+						</aside>
+					</section>
+
+					<section>
+						<h2>REST Principles Overview</h2>
+						<div style="text-align: left;">
+							<h3>Resource-Oriented Design</h3>
+							<ul>
+								<li>Everything is a resource</li>
+								<li>Resources are identified by URIs</li>
+								<li>Use standard HTTP methods</li>
+							</ul>
+						</div>
+					<div style="margin-top: 5px;">
+						<table style="font-size: 0.7em;">
+							<tr>
+								<th>Method</th>
+								<th>Purpose</th>
+								<th>Idempotent</th>
+							</tr>
+							<tr>
+								<td><span style="background-color: #61affe; color: #000; padding: 4px 8px; border-radius: 3px; font-weight: bold;">GET</span></td>
+								<td>Retrieve resource(s)</td>
+								<td><span style="color: #49cc90; font-size: 1.2em;">✓</span></td>
+							</tr>
+							<tr>
+								<td><span style="background-color: #fca130; color: #000; padding: 4px 8px; border-radius: 3px; font-weight: bold;">POST</span></td>
+								<td>Create resource</td>
+								<td><span style="color: #f93e3e; font-size: 1.2em;">✗</span></td>
+							</tr>
+							<tr>
+								<td><span style="background-color: #50e3c2; color: #000; padding: 4px 8px; border-radius: 3px; font-weight: bold;">PUT</span></td>
+								<td>Replace resource</td>
+								<td><span style="color: #49cc90; font-size: 1.2em;">✓</span></td>
+							</tr>
+							<tr>
+								<td><span style="background-color: #fca130; color: #000; padding: 4px 8px; border-radius: 3px; font-weight: bold;">PATCH</span></td>
+								<td>Partial update</td>
+								<td><span style="color: #49cc90; font-size: 1.2em;">✓</span></td>
+							</tr>
+							<tr>
+								<td><span style="background-color: #f93e3e; color: #fff; padding: 4px 8px; border-radius: 3px; font-weight: bold;">DELETE</span></td>
+								<td>Remove resource</td>
+								<td><span style="color: #49cc90; font-size: 1.2em;">✓</span></td>
+							</tr>
+						</table>
+					</div>
+						<aside class="notes">
+							REST is fundamentally about resources. In REST, everything is a resource - a book, a user, an order, whatever your domain model contains. These resources are identified by URIs, like /api/books or /api/users/123.
+
+							Now, here's where HTTP comes in beautifully. Instead of creating custom operations in your URLs, you use standard HTTP methods to indicate what you want to do with a resource.
+
+							Let me walk you through this table. GET is for retrieving resources - it should never modify data. POST is for creating new resources. PUT is for completely replacing a resource with new data. PATCH is for partial updates - changing just one or two fields. And DELETE is for removing a resource.
+
+							Now, notice that third column: "Idempotent". This is really important. An operation is idempotent if calling it multiple times has the same effect as calling it once.
+
+							GET, PUT, and DELETE are idempotent. If you GET a resource 10 times, you get the same result. If you DELETE it twice, the second call finds it already deleted - same result.
+
+							But POST is not idempotent. If you POST twice, you create two resources. This matters for error handling and retry logic. If a request fails, you can safely retry idempotent operations, but you need to be careful with POST.
+
+						Understanding these HTTP methods and their semantics is the foundation of REST.
+					</aside>
+				</section>
+
+	<section>
+		<h2>🌐 URI Design & Naming Conventions</h2>
+
+		<!-- Best Practices -->
+		<div style="margin-top: 25px; max-width: 850px; margin-left: auto; margin-right: auto;">
+			<div style="background: linear-gradient(135deg, rgba(66, 175, 250, 0.15), rgba(80, 227, 194, 0.15)); padding: 20px; border-radius: 10px; border-left: 4px solid #42affa;">
+
+				<div style="display: grid; gap: 12px; font-size: 0.6em; text-align: left;">
+					<!-- Rule 1 -->
+					<div style="background: rgba(0, 0, 0, 0.3); padding: 12px 16px; border-radius: 6px; border-left: 3px solid #50e3c2;">
+						<strong style="color: #50e3c2; font-size: 1.05em;">📦 Use nouns, not verbs</strong>
+						<div style="margin-top: 5px; color: #e0e0e0;">HTTP methods define the action: <code style="color: #42affa;">/users</code> not <code style="color: #f93e3e; text-decoration: line-through;">/getUsers</code></div>
+					</div>
+
+					<!-- Rule 2 -->
+					<div style="background: rgba(0, 0, 0, 0.3); padding: 12px 16px; border-radius: 6px; border-left: 3px solid #50e3c2;">
+						<strong style="color: #50e3c2; font-size: 1em;">🔢 Use plural resource names</strong>
+						<div style="margin-top: 5px; color: #e0e0e0;">Be consistent: <code style="color: #42affa;">/products/123</code> not <code style="color: #f93e3e; text-decoration: line-through;">/product/123</code></div>
+					</div>
+
+					<!-- Rule 3 -->
+					<div style="background: rgba(0, 0, 0, 0.3); padding: 12px 16px; border-radius: 6px; border-left: 3px solid #50e3c2;">
+						<strong style="color: #50e3c2; font-size: 1em;">🔤 Use lowercase with hyphens</strong>
+						<div style="margin-top: 5px; color: #e0e0e0;">Keep it readable: <code style="color: #42affa;">/user-profiles</code> not <code style="color: #f93e3e; text-decoration: line-through;">/userProfiles</code></div>
+					</div>
+
+					<!-- Rule 4 -->
+					<div style="background: rgba(0, 0, 0, 0.3); padding: 12px 16px; border-radius: 6px; border-left: 3px solid #50e3c2;">
+						<strong style="color: #50e3c2; font-size: 1em;">🌳 Use hierarchical structure</strong>
+						<div style="margin-top: 5px; color: #e0e0e0;">Show relationships: <code style="color: #42affa;">/users/123/orders</code> for nested resources</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+
+		<aside class="notes">
+			URL design is crucial for a good REST API. Let me show you the key principles and some examples.
+
+			Four fundamental best practices: Use nouns, not verbs - the HTTP method already tells us the action. Use plural resource names for consistency. Use lowercase with hyphens for readability. And use hierarchical structure to show relationships between resources.
+
+			Now let's test your knowledge! I'll show you pairs of URIs, and you tell me which is good or bad.
+		</aside>
+	</section>
+				<section>
+					<h2 style="margin-bottom: 10px;">Status Codes Best Practices</h2>
+						<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 0.65em; margin-top: 10px;">
+							<div style="background: rgba(73, 204, 144, 0.15); padding: 12px; border-radius: 8px; border-left: 4px solid #49cc90;">
+								<h3 style="font-size: 1.2em; margin: 0 0 8px 0; color: #49cc90;">✓ Success (2xx)</h3>
+								<ul style="margin: 0; list-style: none; padding: 0;">
+									<li style="margin: 5px 0;"><span style="background-color: #49cc90; color: #000; padding: 2px 6px; border-radius: 3px; font-weight: bold;">200</span> OK - Standard success</li>
+									<li style="margin: 5px 0;"><span style="background-color: #49cc90; color: #000; padding: 2px 6px; border-radius: 3px; font-weight: bold;">201</span> Created - Resource created</li>
+									<li style="margin: 5px 0;"><span style="background-color: #49cc90; color: #000; padding: 2px 6px; border-radius: 3px; font-weight: bold;">204</span> No Content - Success, no body</li>
+								</ul>
+							</div>
+							<div style="background: rgba(252, 161, 48, 0.15); padding: 12px; border-radius: 8px; border-left: 4px solid #fca130;">
+								<h3 style="font-size: 1.2em; margin: 0 0 8px 0; color: #fca130;">⚠ Client Errors (4xx)</h3>
+								<ul style="margin: 0; list-style: none; padding: 0;">
+									<li style="margin: 5px 0;"><span style="background-color: #fca130; color: #000; padding: 2px 6px; border-radius: 3px; font-weight: bold;">400</span> Bad Request - Invalid data</li>
+									<li style="margin: 5px 0;"><span style="background-color: #fca130; color: #000; padding: 2px 6px; border-radius: 3px; font-weight: bold;">401</span> Unauthorized - Not authenticated</li>
+									<li style="margin: 5px 0;"><span style="background-color: #fca130; color: #000; padding: 2px 6px; border-radius: 3px; font-weight: bold;">403</span> Forbidden - Not authorized</li>
+									<li style="margin: 5px 0;"><span style="background-color: #fca130; color: #000; padding: 2px 6px; border-radius: 3px; font-weight: bold;">404</span> Not Found - Resource missing</li>
+									<li style="margin: 5px 0;"><span style="background-color: #fca130; color: #000; padding: 2px 6px; border-radius: 3px; font-weight: bold;">422</span> Unprocessable - Validation failed</li>
+								</ul>
+							</div>
+							<div style="background: rgba(249, 62, 62, 0.15); padding: 12px; border-radius: 8px; border-left: 4px solid #f93e3e;">
+								<h3 style="font-size: 1.2em; margin: 0 0 8px 0; color: #f93e3e;">✗ Server Errors (5xx)</h3>
+								<ul style="margin: 0; list-style: none; padding: 0;">
+									<li style="margin: 5px 0;"><span style="background-color: #f93e3e; color: #fff; padding: 2px 6px; border-radius: 3px; font-weight: bold;">500</span> Internal Error - Server issue</li>
+									<li style="margin: 5px 0;"><span style="background-color: #f93e3e; color: #fff; padding: 2px 6px; border-radius: 3px; font-weight: bold;">503</span> Unavailable - Service down</li>
+								</ul>
+							</div>
+							<div style="background: rgba(97, 175, 254, 0.15); padding: 12px; border-radius: 8px; border-left: 4px solid #61affe;">
+								<h3 style="font-size: 1.2em; margin: 0 0 8px 0; color: #61affe;">➜ Redirection (3xx)</h3>
+								<ul style="margin: 0; list-style: none; padding: 0;">
+									<li style="margin: 5px 0;"><span style="background-color: #61affe; color: #000; padding: 2px 6px; border-radius: 3px; font-weight: bold;">301</span> Moved Permanently</li>
+									<li style="margin: 5px 0;"><span style="background-color: #61affe; color: #000; padding: 2px 6px; border-radius: 3px; font-weight: bold;">304</span> Not Modified - Caching</li>
+								</ul>
+							</div>
+						</div>
+						<aside class="notes">
+							HTTP status codes are your API's way of communicating what happened. Use them properly, and clients can understand responses without even parsing the body.
+
+							Let's start with the 2xx success codes. 200 OK is your standard success response. Use it for successful GET, PUT, and PATCH requests. 201 Created should be returned when you successfully create a resource with POST - and include a Location header pointing to the new resource. 204 No Content is perfect for successful DELETE operations where there's nothing to return.
+
+							Now, client errors - the 4xx range. These indicate the client made a mistake. 400 Bad Request means the request was malformed - maybe invalid JSON syntax. 401 Unauthorized actually means unauthenticated - the user hasn't provided credentials. 403 Forbidden means authenticated but not authorized - "I know who you are, but you can't do this". 404 Not Found is obvious but important.
+
+							Here's a crucial distinction: 422 Unprocessable Entity is for validation errors. The request was well-formed JSON, but the data didn't meet business rules - like an email field that's not a valid email. Don't use 400 for validation errors; use 422. This distinction helps clients know whether to retry after fixing validation vs fixing request structure.
+
+							Server errors - 5xx codes - mean you messed up, not the client. 500 Internal Server Error for unexpected problems. 503 Service Unavailable when you're temporarily down, maybe for maintenance.
+
+							And don't forget 3xx redirects and caching codes like 304 Not Modified, which are crucial for performance.
+
+							API Platform handles most of these automatically, but understanding them helps you customize behavior when needed.
+						</aside>
+					</section>
+
+						<section>
+						<h2>📦 Response Structure & Consistency</h2>
+						<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; font-size: 0.7em;">
+							<div class="fragment" style="background: rgba(73, 204, 144, 0.15); padding: 12px; border-radius: 8px; border-left: 4px solid #49cc90;">
+								<h3 style="margin: 0 0 10px 0; color: #49cc90;">✓ Collection Response</h3>
+								<pre style="margin: 0;"><code class="language-json" data-trim>
+{
+  "data": [
+    { "id": 1, "title": "Clean Code" }
+  ],
+  "meta": { "total": 50, "page": 1 }
+}
+								</code></pre>
+							</div>
+
+							<div class="fragment" style="background: rgba(249, 62, 62, 0.15); padding: 12px; border-radius: 8px; border-left: 4px solid #f93e3e;">
+								<h3 style="margin: 0 0 10px 0; color: #f93e3e;">⚠ Error Response</h3>
+								<pre style="margin: 0;"><code class="language-json" data-trim>
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Validation failed",
+    "details": [
+      { "field": "email",
+        "message": "Invalid" }
+    ]
+  }
+}
+								</code></pre>
+							</div>
+						</div>
+						<div class="fragment" style="margin-top: 15px; background: rgba(66, 175, 250, 0.15); padding: 12px; border-radius: 8px; text-align: center;">
+							<p style="margin: 0; font-size: 0.9em;">🎯 <strong>Consistency is key:</strong> Same structure every time!</p>
+						</div>
+						<aside class="notes">
+							Consistency in response structure is absolutely critical. Clients shouldn't have to guess what shape your data will take.
+
+							For collection responses, always use a consistent wrapper. Here we have a "data" array containing the actual items, and a "meta" object with pagination information. This structure tells clients: "Here are your items, and here's context about the full dataset."
+
+							The meta object should include the total count, current page, and items per page. This allows clients to build pagination UI without making additional requests. It's a small thing that makes a huge difference in developer experience.
+
+							Now, error responses are equally important. Look at this structure: we have an error object with a machine-readable code, a human-readable message, and detailed information about what went wrong.
+
+							The details array is crucial for validation errors. Don't just say "validation failed" - tell them exactly which fields have problems and what those problems are. This allows clients to display field-specific error messages in forms.
+
+							Make your error messages actionable. "Invalid email format" is better than "Bad data". Tell developers what to fix.
+
+							Here's the key principle: whether success or error, use the same structure every time. If your success responses sometimes return an array and sometimes an object, clients have to write defensive code for every case. That's frustrating and error-prone.
+
+							API Platform uses JSON-LD by default, which includes this kind of metadata automatically. It's more structured than this simple example, but the principle is the same: consistent, predictable responses.
+						</aside>
+					</section>
+
+					<section>
+						<h2>🔒 Authentication & Security</h2>
+						<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; font-size: 0.8em;">
+							<div class="fragment" style="background: rgba(73, 204, 144, 0.15); padding: 15px; border-radius: 8px; border-left: 4px solid #49cc90;">
+								<h3 style="margin: 0 0 12px 0; color: #49cc90;">🔐 Best Practices</h3>
+								<ul style="margin: 0; list-style: none; padding: 0;">
+									<li style="margin: 8px 0;">🛡️ <strong>Always use HTTPS</strong> in production</li>
+									<li style="margin: 8px 0;">🎟️ <strong>JWT</strong> - Stateless, scalable</li>
+									<li style="margin: 8px 0;">🔑 <strong>OAuth2</strong> - Third-party access</li>
+									<li style="margin: 8px 0;">📱 <strong>API Keys</strong> - Simple, but less secure</li>
+								</ul>
+							</div>
+							<div class="fragment" style="background: rgba(66, 175, 250, 0.15); padding: 15px; border-radius: 8px; border-left: 4px solid #42affa;">
+								<h3 style="margin: 0 0 12px 0; color: #42affa;">📋 Example</h3>
+								<pre style="margin: 0;"><code class="language-http" data-trim>
+GET /api/books
+Authorization: Bearer eyJhbGc...
+								</code></pre>
+							</div>
+						</div>
+						<p style="margin-top: 20px;">
+							<strong>CORS:</strong> Configure properly for browser clients
+						</p>
+						<aside class="notes">
+							Now let's talk about security, which is absolutely non-negotiable.
+
+							First rule: Always use HTTPS in production. Always. No exceptions. Sending tokens or credentials over plain HTTP is like sending your password on a postcard. HTTPS should be so automatic that you don't even think about it. Let's Encrypt makes it free, so there's no excuse.
+
+							For authentication, JWT - JSON Web Tokens - is the most common approach for modern APIs. JWTs are stateless, meaning the server doesn't need to store session data. The token contains all the information needed to identify the user and their permissions. This makes your API scalable - you can load balance across servers without worrying about session affinity.
+
+							A JWT goes in the Authorization header with the Bearer scheme, as shown here. The client includes it with every request that needs authentication.
+
+							OAuth2 is for third-party access. If you're building an API that other applications will access on behalf of users - like "Sign in with Google" - OAuth2 is the standard. It's more complex than JWT, but it's battle-tested and secure.
+
+							API keys are simple - just a random string that identifies the client. They're fine for server-to-server communication, but they're less secure for user authentication. They don't expire automatically, and if compromised, you have to manually rotate them.
+
+							And here's something that trips people up: CORS - Cross-Origin Resource Sharing. If your API serves browser-based clients on different domains, you must configure CORS properly. This is a common source of "it works in Postman but not in my web app" complaints. API Platform has built-in CORS support - just configure it properly.
+
+							Remember: security isn't an afterthought. Build it in from the start.
+						</aside>
+					</section>
+				</section>
+
+					<section>
+						<h2>🔄 Versioning Strategies</h2>
+						<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px; font-size: 0.75em;">
+							<div class="fragment" style="background: rgba(73, 204, 144, 0.15); padding: 12px; border-radius: 8px; border-left: 4px solid #49cc90;">
+								<h3 style="margin: 0 0 8px 0; color: #49cc90;">⭐ URI Versioning (Most Common)</h3>
+								<pre style="margin: 0;"><code class="language-http" data-trim>
+GET /api/v1/books
+GET /api/v2/books
+								</code></pre>
+							</div>
+
+							<div class="fragment" style="background: rgba(66, 175, 250, 0.15); padding: 12px; border-radius: 8px; border-left: 4px solid #42affa;">
+								<h3 style="margin: 0 0 8px 0; color: #42affa;">📋 Header Versioning</h3>
+								<pre style="margin: 0;"><code class="language-http" data-trim>
+GET /api/books
+Accept: application/vnd.myapi.v2+json
+								</code></pre>
+							</div>
+
+							<div class="fragment" style="background: rgba(249, 62, 62, 0.15); padding: 12px; border-radius: 8px; border-left: 4px solid #f93e3e;">
+								<h3 style="margin: 0 0 8px 0; color: #f93e3e;">⚠ Query Parameter (Not Recommended)</h3>
+								<pre style="margin: 0;"><code class="language-http" data-trim>
+GET /api/books?version=2
+								</code></pre>
+							</div>
+						</div>
+						<div class="fragment" style="margin-top: 15px; background: rgba(255, 217, 61, 0.15); padding: 12px; border-radius: 8px; border-left: 4px solid #ffd93d;">
+							<p style="margin: 0; font-size: 0.9em;"><strong>💡 Pro tip:</strong> Version when you break backwards compatibility, not for every change.</p>
+						</div>
+						<aside class="notes">
+							Let's talk about versioning. Your API will evolve over time, and you need a strategy for managing breaking changes without disrupting existing clients.
+
+							The most common approach is URI versioning - putting the version number right in the URL, like /api/v1/books or /api/v2/books. This is explicit, easy to understand, and simple to test. You can just copy-paste URLs in your browser or Postman. This is what most companies use, including major APIs like Stripe and Twitter.
+
+							Header versioning is more "RESTful" from a purist perspective. The resource stays at /api/books, and you specify the version in the Accept header. This keeps URLs clean, but it's harder to work with. You can't just share a URL - you need to include header instructions. Testing in a browser becomes awkward.
+
+							Query parameter versioning - /api/books?version=2 - I don't recommend. It's unclear whether the version is part of the resource identity or just a parameter. It also makes caching more complex.
+
+							Here's the most important advice about versioning: Don't version for every change! Only version when you make breaking changes. Adding new fields? That's backwards compatible - don't version. Renaming a field or removing one? That's breaking - time for v2.
+
+							Think of versioning like semantic versioning for packages. Minor changes and additions don't break anything. Major architectural changes do.
+
+							And here's a practical tip: Don't go beyond v3 or v4. If you're at v7, something is wrong with your API design strategy. Each version has maintenance costs. Focus on getting it right, not on endless iterations.
+						</aside>
+					</section>
+
+
+
+				<!-- PART 2: API Platform Specifics -->
+				<section>
+					<section>
+						<h1>API Platform-Specific Conventions</h1>
+						<p>Leverage automation features effectively</p>
+						<aside class="notes">
+							Excellent! Now that we understand the fundamentals of REST, let's move to Part 2 where things get exciting. This is where we'll see how API Platform implements and enhances these principles with powerful automation.
+
+							We've talked about what good API design looks like. Now I'll show you how API Platform makes it almost effortless to achieve that design. We'll explore the conventions and features that make API Platform so productive, and how to leverage them effectively.
+
+							This section is all about working smarter, not harder. Let's dive in!
+						</aside>
+					</section>
+					<section>
+					<h2>✨ Why API Platform?</h2>
+					<div class="fragment" style="background: linear-gradient(135deg, rgba(66, 175, 250, 0.2) 0%, rgba(80, 227, 194, 0.2) 100%); padding: 20px; border-radius: 12px; margin: 20px 0; border: 2px solid #42affa;">
+						<p style="font-size: 0.8em; margin: 0;"><strong>🚀 API Platform</strong> (The Core Library): PHP library that generates complete REST APIs automatically from your PHP classes with a few attributes.</p>
+					</div>
+					<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; font-size: 0.85em;">
+						<div class="fragment" style="background: rgba(73, 204, 144, 0.15); padding: 15px; border-radius: 8px; border-left: 4px solid #49cc90;">
+							<p style="margin: 0;">⚡ <strong>Automatic REST API generation</strong></p>
+						</div>
+						<div class="fragment" style="background: rgba(66, 175, 250, 0.15); padding: 15px; border-radius: 8px; border-left: 4px solid #42affa;">
+							<p style="margin: 0;">📚 <strong>Built-in documentation</strong> (OpenAPI/Swagger)</p>
+						</div>
+						<div class="fragment" style="background: rgba(80, 227, 194, 0.15); padding: 15px; border-radius: 8px; border-left: 4px solid #4ecdc4;">
+							<p style="margin: 0;">📏 <strong>Follows standards</strong> as closely as possible</p>
+						</div>
+						<div class="fragment" style="background: rgba(252, 161, 48, 0.15); padding: 15px; border-radius: 8px; border-left: 4px solid #fca130;">
+							<p style="margin: 0;">🔧 <strong>Built-in features:</strong> validation, serialization, filtering, pagination</p>
+						</div>
+						<div class="fragment" style="background: rgba(249, 62, 62, 0.15); padding: 15px; border-radius: 8px; border-left: 4px solid #f93e3e; grid-column: 1 / -1;">
+							<p style="margin: 0; text-align: center;">🛡️ <strong>Security:</strong> OWASP practices compliant</p>
+						</div>
+					</div>
+					<aside class="notes">
+						So, what is API Platform? At its core, it's a PHP library that generates complete REST APIs automatically from your PHP classes with just a few attributes. That's the key concept - minimal code, maximum functionality.
+
+						Let me break down why this matters:
+
+						First, automatic REST API generation. You write your model classes and API Platform generates all the endpoints, all the CRUD operations, automatically. No more repetitive controller code.
+
+						Second, built-in OpenAPI and Swagger documentation. The moment you add an API resource, it appears in interactive documentation. It's always synchronized with your code because it IS generated from your code. You can test your API directly in the browser.
+
+						Third, it follows standards as closely as possible. API Platform implements REST best practices, HTTP standards, and API design patterns by default. You get professional-grade APIs without having to think about every detail.
+
+						Fourth, everything you need is built-in: validation, serialization, filtering, pagination, and more. These aren't afterthoughts - they're core features. What used to take hundreds of lines of custom code now requires just a few attributes.
+
+						And importantly, security. API Platform is OWASP practices compliant, meaning it follows the Open Web Application Security Project's guidelines for secure web applications. Security best practices are built-in by default.
+
+						The beauty of API Platform is that it makes the right thing easy. It enforces good patterns by default and pushes you toward best practices automatically. You focus on your business logic, and API Platform handles exposing it as a professional REST API.
+					</aside>
+				</section>
+
+				<section>
+				<h2 class="fragment" data-fragment-index="4">🚀 Resource Configuration</h2>
+				<div style="display: flex; gap: 10px; justify-content: center; margin: 15px 0; font-size: 0.7em;">
+					<span style="border: 1px solid #42affa; border-radius: 20px; padding: 5px 15px; background: rgba(66, 175, 250, 0.1);">API Platform</span>
+					<span style="border: 1px solid #49cc90; border-radius: 20px; padding: 5px 15px; background: rgba(73, 204, 144, 0.1);">✅ Symfony</span>
+					<span style="border: 1px solid #49cc90; border-radius: 20px; padding: 5px 15px; background: rgba(73, 204, 144, 0.1);">✅ Laravel</span>
+				</div>
+
+				<div style="background: rgba(66, 175, 250, 0.1); padding: 12px; border-radius: 8px; margin: 15px 0; font-size: 0.7em; border-left: 3px solid #42affa;">
+					<div class="fragment" data-fragment-index="0">
+						<strong>📦 Install with Composer (Symfony):</strong>
+						<pre style="margin: 5px 0;"><code class="language-bash" data-trim>
+composer require api
+						</code></pre>
+					</div>
+					<div class="fragment" data-fragment-index="1" style="margin-top: 10px;">
+						<strong>📦 Install with Composer (Laravel):</strong>
+						<pre style="margin: 5px 0;"><code class="language-bash" data-trim>
+composer require api-platform/laravel
+						</code></pre>
+					</div>
+				</div>
+
+				<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+					<div class="fragment" data-fragment-index="2" style="background: rgba(0, 0, 0, 0.3); border-radius: 8px; padding: 10px; border-left: 4px solid #42affa;">
+						<h4 style="margin: 0 0 8px 0; font-size: 0.75em; color: #42affa;">Symfony Entity</h4>
+						<pre style="margin: 0; line-height: 1.4;"><code class="language-php" style="font-size: 0.8em; line-height: 1.4;">use ApiPlatform\Metadata\ApiResource;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ApiResource]
+#[ORM\Entity]
+class Book
+{
+}</code></pre>
+					</div>
+
+					<div class="fragment" data-fragment-index="3" style="background: rgba(0, 0, 0, 0.3); border-radius: 8px; padding: 10px; border-left: 4px solid #49cc90;">
+						<h4 style="margin: 0 0 8px 0; font-size: 0.75em; color: #49cc90;">Laravel Model</h4>
+						<pre style="margin: 0; line-height: 1.4;"><code class="language-php" style="font-size: 0.8em; line-height: 1.4;">use ApiPlatform\Metadata\ApiResource;
+use Illuminate\Database\Eloquent\Model;
+
+#[ApiResource]
+class Book extends Model
+{
+}</code></pre>
+					</div>
+				</div>
+
+						<aside class="notes">
+							Here's where it gets really interesting. API Platform isn't locked to just Symfony - it now supports Laravel as well!
+
+							Installation is straightforward. For Symfony, you run "composer require api". For Laravel, you run "composer require api-platform/laravel". That's it - you're ready to go.
+
+							Now look at both examples side by side. On the left, we have a Symfony entity using Doctrine ORM. On the right, a Laravel Eloquent model. Despite the different frameworks and ORMs, notice they both use the same ApiResource attribute.
+
+							In Symfony, it's a traditional entity class with Doctrine attributes for the ORM mapping. In Laravel, it's an Eloquent model extending the Model class with fillable properties defined.
+
+							But the key thing? Both get the exact same result. That one ApiResource attribute gives you a complete CRUD API in both frameworks:
+							- GET /api/books to list all books
+							- GET /api/books/1 to get a specific book
+							- POST /api/books to create a new book
+							- PATCH /api/books/1 to update a book
+							- DELETE /api/books/1 to delete a book
+
+							All of these endpoints include proper status codes, validation, serialization, and error handling. Automatically. No controllers, no custom code, nothing - regardless of which framework you're using.
+
+							This is the power of API Platform - it brings the same level of automation and best practices to both Symfony and Laravel developers. Whether you're a Symfony developer comfortable with Doctrine, or a Laravel developer who loves Eloquent, you get the same amazing developer experience.
+
+							Focus on your domain model, and get a professional-grade API automatically.
+						</aside>
+					</section>
+
+				<section>
+					<h2 style="margin-bottom: 10px;">Basic REST API Structure</h2>
+					<img src="assets/basic-rest.png" alt="Basic REST API Structure" style="max-width: 85%; max-height: 70vh; object-fit: contain;">
+					<aside class="notes">
+						Let's visualize what we just created. This diagram shows the basic REST API structure that API Platform automatically generates for you.
+
+						As you can see, with just that one attribute, you get a complete set of endpoints following REST conventions. Each endpoint is mapped to the appropriate HTTP method and handles the corresponding operation on your resource.
+
+						This visual representation helps you understand exactly what API Platform is doing behind the scenes - generating a full, standards-compliant REST API from your simple model class.
+					</aside>
+				</section>
+
+			<section>
+				<h2>Try it out!</h2>
+				<img src="assets/books-collection.png" alt="Books Collection" style="max-width: 85%; max-height: 80vh; object-fit: contain;">
+				<aside class="notes">
+					Now let's see this in action! Here's a real example of what the API returns when you request a collection of books.
+
+					Notice how clean and structured the JSON response is. You get proper HTTP status codes, clean data structure, and all the information you need. This is what API Platform generates automatically for you - no custom serialization code, no manual response formatting, just clean, professional API output.
+
+					You can try this yourself right away with your own Book model. Just add the ApiResource attribute and start making requests. The response will look professional right out of the box.
+
+					This immediate feedback loop is one of the great things about API Platform - you can see your API working within minutes of defining your model.
+				</aside>
+			</section>
+
+					<section>
+						<h2>Customizing Operations</h2>
+						<pre><code class="language-php" data-trim>
+							#[ApiResource(
+							    operations: [
+							        new GetCollection(
+										    paginationItemsPerPage: 10,
+										    paginationMaximumItemsPerPage: 100,
+										    order: ['id' => 'ASC'],
+									    ),
+							        new Post(
+										    uriTemplate: '/users/activate',
+										    input: ActivateUserInput::class,
+										    processor: ActivateUserProcessor::class,
+										    security: 'is_granted("EDIT", object)',
+										    status: 200,
+										    output: User::class,
+									    ),
+							        new Patch(security: "is_granted('ROLE_USER')"),
+							        new Delete(security: "is_granted('ROLE_ADMIN')")
+							    ]
+							)]
+							class Book
+							{
+							    // ...
+							}
+						</code></pre>
+						<p>Everything is customizable</p>
+					<aside class="notes">
+						Of course, you don't always want default behavior for all operations. This is where operation customization comes in, and it's incredibly powerful.
+
+						By explicitly declaring operations, you get fine-grained control. Look at this example - we have GetCollection with custom pagination settings. We're setting items per page to 10, maximum items per page to 100, and default ordering by ID ascending. This gives us complete control over how collections are returned.
+
+						Then we have a Post operation with a custom URI template - /users/activate instead of the default /users. This is a domain-specific action. We're also specifying a custom input DTO, a custom processor to handle the logic, security constraints to check permissions, and even a custom status code of 200 instead of the default 201.
+
+						The Patch operation requires ROLE_USER - regular users can make partial updates. But Delete requires ROLE_ADMIN - only administrators can delete resources. Different operations, different security rules.
+
+						This is incredibly powerful. Different operations can have different security rules, different input/output formats, different validation rules, different URIs. You're not locked into one-size-fits-all CRUD.
+
+						You can customize pagination, routes, HTTP methods, response formats, add custom validators - all at the operation level. Everything is configurable.
+
+						This flexibility means you can start with the automatic CRUD and then gradually customize exactly what you need, without losing the benefits of automation for the parts you don't customize.
+
+						The key insight here is that API Platform gives you sane defaults but doesn't lock you in. You opt into customization only where you need it.
+					</aside>
+					</section>
+
+					<section>
+					<h2>🔄 State Processors & Providers</h2>
+					<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; font-size: 0.65em;">
+						<!-- State Provider Column -->
+						<div style="background: rgba(66, 175, 250, 0.15); padding: 12px; border-radius: 8px; border-left: 4px solid #42affa;">
+							<h3 style="margin: 0 0 10px 0; color: #42affa; font-size: 1em;">📖 State Provider (Read)</h3>
+
+							<p style="margin: 5px 0; font-size: 0.9em;"><strong>Entity with GET operation:</strong></p>
+							<pre style="margin: 5px 0; line-height: 1.3;"><code class="language-php" data-trim>
+#[ApiResource(
+    operations: [
+        new Get(provider: BookProvider::class)
+    ]
+)]
+class Book { /* ... */ }
+							</code></pre>
+
+							<p style="margin: 10px 0 5px 0; font-size: 0.9em;"><strong>State Provider class:</strong></p>
+							<pre style="margin: 5px 0; line-height: 1.3;"><code class="language-php" data-trim>
+class BookProvider implements ProviderInterface
+{
+    public function provide(
+        Operation $operation,
+        array $uriVariables = [],
+        array $context = []
+    ): object|array|null {
+        // Custom read logic
+        return $this->repository
+            ->findWithRelations($uriVariables['id']);
+    }
+}
+							</code></pre>
+						</div>
+
+						<!-- State Processor Column -->
+						<div style="background: rgba(252, 161, 48, 0.15); padding: 12px; border-radius: 8px; border-left: 4px solid #fca130;">
+							<h3 style="margin: 0 0 10px 0; color: #fca130; font-size: 1em;">✏️ State Processor (Write)</h3>
+
+							<p style="margin: 5px 0; font-size: 0.9em;"><strong>Entity with PATCH operation:</strong></p>
+							<pre style="margin: 5px 0; line-height: 1.3;"><code class="language-php" data-trim>
+#[ApiResource(
+    operations: [
+        new Patch(processor: BookProcessor::class)
+    ]
+)]
+class Book { /* ... */ }
+							</code></pre>
+
+							<p style="margin: 10px 0 5px 0; font-size: 0.9em;"><strong>State Processor class:</strong></p>
+							<pre style="margin: 5px 0; line-height: 1.3;"><code class="language-php" data-trim>
+class BookProcessor implements ProcessorInterface
+{
+    public function process(
+        mixed $data,
+        Operation $operation,
+        array $uriVariables = [],
+        array $context = []
+    ): Book {
+        // Custom write logic
+        $data->setUpdatedAt(new \DateTime());
+        $this->entityManager->flush();
+        return $data;
+    }
+}
+							</code></pre>
+						</div>
+					</div>
+
+					<aside class="notes">
+						State Providers and Processors are API Platform's way of customizing how data is read and written. They give you complete control over the data flow while keeping your code organized.
+
+						On the left, we have State Providers. These handle read operations - primarily GET requests. When you need custom logic for retrieving data, you create a provider. In the entity, you specify the provider on the Get operation. The provider class implements ProviderInterface and has a provide method. This is where you write your custom retrieval logic - maybe you want to eager load relations, apply security filters, or fetch from a cache. The provide method returns the data that will be serialized to the client.
+
+						On the right, we have State Processors. These handle write operations - POST, PUT, PATCH, and DELETE. When you need custom logic for persisting data, you create a processor. In the entity, you specify the processor on the operation - here we're using Patch as an example. The processor class implements ProcessorInterface and has a process method. This receives the data that's been deserialized from the request. You can add business logic here - setting timestamps, generating computed fields, sending notifications, whatever you need. Then you persist the changes and return the entity.
+
+						The key insight here is separation of concerns. Providers handle reads, processors handle writes. Each one has a single responsibility and is independently testable.
+
+						The tip at the bottom summarizes it: Providers handle GET requests for reading data, Processors handle POST, PUT, PATCH, and DELETE for writing data.
+
+						This architecture keeps your code clean and maintainable. When you need to customize behavior, you know exactly where to do it - providers for reads, processors for writes. No messy controllers, no mixed responsibilities.
+					</aside>
+				</section>
+				<section>
+					<h2>🔄 Serialization</h2>
+					<h3 style="font-size: 0.95em; color: #42affa; margin-bottom: 15px;">📦 Controlling Output with Groups</h3>
+
+					<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 0.65em;">
+						<!-- Symfony Example -->
+						<div>
+							<h4 style="color: #50e3c2; margin: 0 0 10px 0; font-size: 1.1em;">Symfony + Doctrine</h4>
+							<pre style="margin: 0;"><code class="language-php" data-trim>
+namespace App\Entity;
+
+use ApiPlatform\Metadata\ApiResource;
+use Symfony\Component\Serializer\Annotation\Groups;
+
+#[ApiResource(
+    normalizationContext: [
+        'groups' => ['book:read']
+    ],
+    denormalizationContext: [
+        'groups' => ['book:write']
+    ]
+)]
+class Book
+{
+    #[Groups(['book:read', 'book:write'])]
+    private string $title;
+
+    #[Groups(['book:read'])]
+    private string $description;
+}
+							</code></pre>
+						</div>
+
+						<!-- Laravel Example -->
+						<div>
+							<h4 style="color: #50e3c2; margin: 0 0 10px 0; font-size: 1.1em;">Laravel + Eloquent</h4>
+							<pre style="margin: 0;"><code class="language-php" data-trim>
+namespace App\Models;
+
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\ApiProperty;
+use Illuminate\Database\Eloquent\Model;
+use Symfony\Component\Serializer\Annotation\Groups;
+
+#[ApiResource(
+    normalizationContext: [
+        'groups' => ['book:read']
+    ],
+	denormalizationContext: [
+        'groups' => ['book:write']
+    ]
+)]
+#[ApiProperty(serialize: new Groups(['book:read']), property: 'description')]
+#[ApiProperty(serialize: new Groups(['book:read', 'book:write']),'title')]
+class Book extends Model
+{
+}
+							</code></pre>
+						</div>
+					</div>
+
+					<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; font-size: 0.7em;">
+						<div class="fragment" style="background: rgba(66, 175, 250, 0.15); padding: 10px; border-radius: 8px; border-left: 4px solid #42affa;">
+							<p style="margin: 0;">📖 Separate read/write fields</p>
+						</div>
+						<div class="fragment" style="background: rgba(249, 62, 62, 0.15); padding: 10px; border-radius: 8px; border-left: 4px solid #f93e3e;">
+							<p style="margin: 0;">🔒 Prevent data exposure</p>
+						</div>
+						<div class="fragment" style="background: rgba(73, 204, 144, 0.15); padding: 10px; border-radius: 8px; border-left: 4px solid #49cc90;">
+							<p style="margin: 0;">🎯 Different endpoint groups</p>
+						</div>
+					</div>
+					<aside class="notes">
+						Now let's talk about serialization - converting your entities to JSON and back. This is where security becomes critical, and API Platform handles it beautifully with serialization groups.
+
+						Look at the top of this class. We define two contexts: normalizationContext for reads (entity to JSON), and denormalizationContext for writes (JSON to entity). Each context specifies which groups to use.
+
+						Now look at the fields. The title field has both groups - book:read and book:write. This means it appears in API responses AND clients can send it in requests. That makes sense - you need to see the title and be able to set it.
+
+						The createdAt field only has book:read. It appears in responses, but clients can't send it in requests. The server controls this field - maybe it's set automatically when the book is created. This prevents clients from lying about creation times.
+
+						And here's the critical one: password. It ONLY has book:write. Clients can send it when creating or updating a book, but it NEVER appears in API responses. Even if someone accesses the endpoint, they can't read back passwords. This is essential for security.
+
+						This separation of read and write fields is incredibly powerful. You might have fields that are computed server-side, fields that are sensitive and shouldn't be exposed, or fields that should be immutable after creation.
+
+						You can even have different groups for different endpoints - maybe the admin endpoints expose more fields than the public endpoints. Serialization groups give you complete control over what data flows in and out of your API.
+
+						This is one of those features that seems simple but prevents massive security vulnerabilities. Use it extensively.
+					</aside>
+				</section>
+
+				<section>
+					<h2 style="margin-bottom: 10px;">✅ Validation</h2>
+
+					<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 0.55em;">
+						<!-- Symfony Example -->
+						<div>
+							<h4 style="color: #50e3c2; margin: 0 0 10px 0; font-size: 1.1em;">Symfony + Doctrine</h4>
+							<pre style="margin: 0;"><code class="language-php" data-trim>
+namespace App\Entity;
+
+use ApiPlatform\Metadata\ApiResource;
+use Symfony\Component\Validator\Constraints as Assert;
+
+#[ApiResource]
+class Book
+{
+    #[Assert\NotBlank]
+    #[Assert\Length(min: 3, max: 255)]
+    private string $title;
+
+    #[Assert\Isbn]
+    private string $isbn;
+
+    #[Assert\Range(min: 0, max: 999.99)]
+    private float $price;
+}
+							</code></pre>
+						</div>
+
+						<!-- Laravel Example -->
+						<div>
+							<h4 style="color: #50e3c2; margin: 0 0 10px 0; font-size: 1.1em;">Laravel + Eloquent</h4>
+							<pre style="margin: 0;"><code class="language-php" data-trim>
+// app/Models/Book.php
+namespace App\Models;
+
+use ApiPlatform\Metadata\ApiResource;
+use Illuminate\Database\Eloquent\Model;
+
+#[ApiResource(
+    rules: [
+        'title' => 'required|min:3|max:255',
+        'isbn' => 'required|regex:/^[\d-]+$/',
+        'price' => 'required|numeric|min:0|max:999.99'
+    ]
+)]
+class Book extends Model
+{
+}
+							</code></pre>
+						</div>
+					</div>
+
+					<div class="fragment" style="margin-top: 15px; background: rgba(73, 204, 144, 0.15); padding: 12px; border-radius: 8px; border-left: 4px solid #49cc90; text-align: center;">
+						<p style="margin: 0; font-size: 0.85em;"><strong>⚡ Automatic validation!</strong> Returns <span style="background-color: #fca130; color: #000; padding: 2px 6px; border-radius: 3px; font-weight: bold;">422</span> with detailed error messages</p>
+					</div>
+					<aside class="notes">
+						Validation is another area where API Platform shines. You declare your validation rules right on your entity properties, and API Platform validates everything automatically.
+
+						Look at this Book class. The title must not be blank, and it must be between 3 and 255 characters. These are Symfony validator constraints - just attributes on your properties.
+
+						The ISBN field uses a specialized ISBN validator that checks if the value is a valid ISBN-10 or ISBN-13. You don't write that validation logic - it's built into Symfony's validator component.
+
+						The price must be a number between 0 and 999.99. Simple, declarative, and easy to read.
+
+						Here's what happens when a client sends invalid data: API Platform automatically validates the input before it touches your database. If validation fails, it returns a 422 Unprocessable Entity status code with a detailed JSON response listing every field that failed validation and why.
+
+						The error response format is consistent across your entire API. Whether it's a book, a user, or an order, validation errors look the same. Clients can write error handling once and reuse it everywhere.
+
+						And the best part? You're declaring validation rules in one place - on the entity itself. These same rules work for Symfony forms, console commands, and any other part of your application. It's not API-specific validation; it's domain model validation.
+
+						This eliminates the classic problem where you have different validation in your API layer, your form layer, and your database layer. One source of truth for validation rules.
+					</aside>
+				</section>
+				<section>
+					<h2>🔍 Filtering</h2>
+
+					<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 0.55em;">
+						<!-- Symfony Example -->
+						<div>
+							<h4 style="color: #50e3c2; margin: 0 0 10px 0; font-size: 1.1em;">Symfony + Doctrine</h4>
+							<pre style="margin: 0;"><code class="language-php" data-trim>
+namespace App\Entity;
+
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Doctrine\Orm\Filter\OrderFilter;
+use ApiPlatform\Doctrine\Orm\Filter\RangeFilter;
+
+#[ApiResource]
+#[ApiFilter(SearchFilter::class, properties: [
+    'title' => 'partial',
+    'author.name' => 'partial'
+])]
+#[ApiFilter(OrderFilter::class, properties: ['title', 'createdAt'])]
+#[ApiFilter(RangeFilter::class, properties: ['price'])]
+class Book
+{
+    #[ORM\Column]
+    private string $title;
+
+    #[ORM\ManyToOne]
+    private Author $author;
+}
+							</code></pre>
+						</div>
+
+						<!-- Laravel Example -->
+						<div>
+							<h4 style="color: #50e3c2; margin: 0 0 10px 0; font-size: 1.1em;">Laravel + Eloquent</h4>
+							<pre style="margin: 0;"><code class="language-php" data-trim>
+// app/Models/Book.php
+namespace App\Models;
+
+use ApiPlatform\Laravel\Eloquent\Filter\PartialSearchFilter;
+use ApiPlatform\Laravel\Eloquent\Filter\OrderFilter;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\QueryParameter;
+
+#[ApiResource]
+#[QueryParameter(
+    key: 'title',
+    filter: PartialSearchFilter::class
+)]
+#[QueryParameter(
+    key: 'author',
+    filter: PartialSearchFilter::class
+)]
+#[QueryParameter(
+    key: 'order[title]',
+    filter: OrderFilter::class
+)]
+class Book extends Model
+{
+}
+							</code></pre>
+						</div>
+					</div>
+
+					<div class="fragment" style="margin-top: 12px; background: rgba(66, 175, 250, 0.15); padding: 10px; border-radius: 8px; border-left: 4px solid #42affa;">
+						<pre style="margin: 0; font-size: 0.8em;"><code class="language-http" data-trim>
+GET /api/books?title=clean&author=martin&order[title]=asc
+						</code></pre>
+					</div>
+					<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; font-size: 0.65em;">
+						<div class="fragment" style="background: rgba(73, 204, 144, 0.15); padding: 8px; border-radius: 8px; text-align: center;">
+							<p style="margin: 0;">🔎 Search</p>
+						</div>
+						<div class="fragment" style="background: rgba(252, 161, 48, 0.15); padding: 8px; border-radius: 8px; text-align: center;">
+							<p style="margin: 0;">📊 Sort</p>
+						</div>
+						<div class="fragment" style="background: rgba(80, 227, 194, 0.15); padding: 8px; border-radius: 8px; text-align: center;">
+							<p style="margin: 0;">📈 Range</p>
+						</div>
+					</div>
+					<aside class="notes">
+						One of the most powerful features of API Platform is built-in filtering. Clients need to search, filter, and sort data - and API Platform makes this trivial.
+
+						Look at these filter attributes. The SearchFilter lets clients search by title or author name. We're using 'partial' matching, so searching for 'clean' will find 'Clean Code', 'Clean Architecture', and any other title containing 'clean'. It's case-insensitive by default.
+
+						And notice - we can filter on relations! The author.name syntax lets clients search by the author's name, even though Author is a separate entity. API Platform automatically generates the correct SQL JOIN. You don't write any query logic.
+
+						The OrderFilter lets clients sort results. Want books alphabetically by title? Or newest first by creation date? Clients just add order parameters to the query string.
+
+						The RangeFilter is perfect for numeric fields like price. Clients can search for books over $20, under $50, or between $10 and $30. It supports greater than, less than, greater than or equal, and less than or equal.
+
+						Look at that query string at the bottom. This URL searches for books with 'clean' in the title, by an author with 'martin' in their name, priced at $20 or more, sorted alphabetically by title. That's a complex query that API Platform handles automatically.
+
+						No custom controller logic. No query builder code. Just declare what's filterable, and API Platform generates efficient SQL queries with proper joins, where clauses, and order by clauses.
+
+						This is huge for developer experience on the client side. They can build complex search interfaces without custom endpoints for every search combination.
+
+						And it's performant - API Platform generates optimized SQL, not N+1 queries.
+					</aside>
+				</section>
+
+					<section>
+						<h2>📄 Automatic Pagination</h2>
+						<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 0.7em; margin-top: 15px;">
+							<div class="fragment" style="background: rgba(66, 175, 250, 0.15); padding: 12px; border-radius: 8px; border-left: 4px solid #42affa;">
+								<h3 style="margin: 0 0 8px 0; color: #42affa; font-size: 1em;">⚙️ Configuration</h3>
+								<pre style="margin: 0;"><code class="language-php" data-trim>
+#[ApiResource(
+    paginationClientEnabled: false,
+    paginationItemsPerPage: 30,
+    paginationMaximumItemsPerPage: 100
+)]
+class Book { }
+								</code></pre>
+							</div>
+							<div class="fragment" style="background: rgba(73, 204, 144, 0.15); padding: 12px; border-radius: 8px; border-left: 4px solid #49cc90;">
+								<h3 style="margin: 0 0 8px 0; color: #49cc90; font-size: 1em;">📋 Response</h3>
+								<pre style="margin: 0;"><code class="language-json" data-trim>
+{
+  "hydra:member": [ /* items */ ],
+  "hydra:totalItems": 150,
+  "hydra:view": {
+    "hydra:first": "..?page=1",
+    "hydra:last": "..?page=8",
+    "hydra:next": "..?page=3"
+  }
+}
+								</code></pre>
+							</div>
+						</div>
+						<div class="fragment" style="margin-top: 15px; background: rgba(252, 161, 48, 0.15); padding: 12px; border-radius: 8px; text-align: center;">
+							<pre style="margin: 0; font-size: 0.9em;"><code class="language-http" data-trim>
+GET /api/books?page=2&itemsPerPage=20
+							</code></pre>
+						</div>
+						<aside class="notes">
+							Pagination is essential for any API that returns collections, and API Platform handles it automatically with smart defaults.
+
+							Look at the configuration. We're enabling client-controlled pagination, setting a default of 30 items per page, and capping it at 100. This prevents clients from requesting thousands of items in one request and overloading your server.
+
+							Clients can request different page sizes using the itemsPerPage parameter, but they can't exceed your maximum. This gives them flexibility while protecting your resources.
+
+							Now look at the response format. It uses Hydra vocabulary, which is a standard for hypermedia APIs. The actual items are in hydra:member. The total count is in hydra:totalItems - so clients know how many total results exist.
+
+							And here's the really nice part: hydra:view contains links to first page, last page, and next page. Clients don't have to construct these URLs themselves - they just follow the links. This is hypermedia-driven navigation.
+
+							If you're on the first page, there's no "previous" link. If you're on the last page, there's no "next" link. It's self-documenting and impossible to get wrong.
+
+							This makes building pagination UI on the frontend trivial. You don't calculate page numbers or construct query strings - you just follow the provided links.
+
+							And performance-wise, API Platform uses efficient SQL LIMIT and OFFSET clauses. It's not fetching all 150 items and slicing them in PHP - it's asking the database for exactly what's needed.
+
+							Pagination is one of those features that seems simple but has lots of edge cases. API Platform gets it right automatically.
+						</aside>
+					</section>
+
+					<section>
+						<h2>📚 Documentation</h2>
+						<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 20px; font-size: 0.8em;">
+							<div class="fragment" style="background: rgba(66, 175, 250, 0.15); padding: 15px; border-radius: 8px; border-left: 4px solid #42affa;">
+								<p style="margin: 0;">⚡ <strong>Automatic OpenAPI/Swagger</strong> generation</p>
+							</div>
+							<div class="fragment" style="background: rgba(73, 204, 144, 0.15); padding: 15px; border-radius: 8px; border-left: 4px solid #49cc90;">
+								<p style="margin: 0;">🌐 Interactive docs at <code>/api/docs</code></p>
+							</div>
+							<div class="fragment" style="background: rgba(252, 161, 48, 0.15); padding: 15px; border-radius: 8px; border-left: 4px solid #fca130;">
+								<p style="margin: 0;">🧪 Test API directly in browser</p>
+							</div>
+							<div class="fragment" style="background: rgba(80, 227, 194, 0.15); padding: 15px; border-radius: 8px; border-left: 4px solid #4ecdc4;">
+								<p style="margin: 0;">🔄 Always up-to-date with code</p>
+							</div>
+						</div>
+						<div class="fragment" style="margin-top: 15px; background: rgba(66, 175, 250, 0.1); padding: 12px; border-radius: 8px;">
+							<pre style="margin: 0; font-size: 0.5em;"><code class="language-php" data-trim>
+#[ApiResource(
+    description: 'A book in our library',
+    operations: [
+        new Get(
+            openapi: new Model\Operation(
+                summary: 'Retrieve a book',
+                description: 'Retrieves a book resource by ID'
+            )
+        )
+    ]
+)]
+							</code></pre>
+						</div>
+						<aside class="notes">
+							Here's one of my favorite features: automatic documentation. This is a game-changer for API development.
+
+							The moment you add an ApiResource attribute to a class, that resource appears in your interactive OpenAPI documentation at /api/docs. You don't write a separate specification file. You don't manually keep documentation in sync with code. The documentation IS generated from your code.
+
+							And it's not just static documentation - it's interactive. You can test endpoints directly in the browser. Enter parameters, send requests, see responses. It's built on Swagger UI, which is the industry standard for API documentation.
+
+							Here's why this matters: documentation drift is a huge problem in API development. You change the code but forget to update the docs. Or you update the docs but make a typo. Soon your documentation is lying to developers, which is worse than no documentation.
+
+							With API Platform, this problem doesn't exist. The documentation is always accurate because it's generated from the actual code. If you change a field name, it updates in the docs. If you add validation, it appears in the docs. If you change which operations are available, the docs reflect it instantly.
+
+							You can enhance the documentation with descriptions, as shown in this code. Add a description to the resource and to individual operations. This makes the documentation more helpful without duplicating structure information.
+
+							For external developers consuming your API, this documentation is invaluable. They can explore your API, understand its structure, and test it without writing any code. It dramatically reduces the barrier to adoption.
+
+							And for your own team, it's a reference that's always up to date. No more "is this endpoint still available?" or "what fields does this accept?" - just check the docs.
+						</aside>
+					</section>
+		</section>
+
+		<!-- Performance, Pitfalls & Best Practices -->
+		<section>
+			<section>
+				<h1>⚡ Performance & Pitfalls to avoid</h1>
+				<aside class="notes">
+					Now that we've covered how to build APIs with API Platform, let's talk about making them fast, secure, and robust. This section covers performance optimization, common pitfalls to avoid, and best practices that will save you from production headaches.
+
+					These are lessons learned from real-world experience - the mistakes I've seen and made, and the patterns that actually work in production. Pay attention to this section, it can save you days of debugging.
+				</aside>
+			</section>
+
+			<section>
+				<h2>⚡ Performance Optimization</h2>
+				<h3 style="color: #fca130;">1. Avoid N+1 Query Problems</h3>
+				<pre><code class="language-php" data-trim>
+class BookStateProvider implements ProviderInterface
+{
+    public function provide(/* ... */): object|array|null
+    {
+        return $this->bookRepository
+            ->createQueryBuilder('b')
+            ->leftJoin('b.author', 'a')
+            ->addSelect('a')  // Fetch author eagerly
+            ->leftJoin('b.reviews', 'r')
+            ->addSelect('r')  // Fetch reviews eagerly
+            ->getQuery()
+            ->getResult();
+    }
+}
+				</code></pre>
+				<div class="fragment" style="margin-top: 15px; background: rgba(73, 204, 144, 0.15); padding: 12px; border-radius: 8px; text-align: center; font-size: 0.85em;">
+					<p style="margin: 0;">💡 One query instead of 101+ queries = 10x faster!</p>
+				</div>
+				<aside class="notes">
+					Let's talk about performance, because a slow API is a bad API, no matter how well-designed it is.
+
+					The number one performance problem I see with API Platform is N+1 queries. This happens when you fetch a collection of resources, and then for each resource, you make additional queries to fetch related data. If you fetch 100 books and each book triggers a query to get its author, you've made 101 queries instead of 2.
+
+					The solution is eager loading. Look at this state provider. In the provide method, we're building a custom query. We select books, but we also LEFT JOIN the author and use addSelect to fetch authors in the same query. Then we do the same for reviews.
+
+					This means one query fetches books, their authors, and their reviews all at once. No matter how many books you fetch, it's still just one query. That's the difference between 101 queries and 1 query.
+
+					The performance impact is dramatic. I've seen APIs go from 5 seconds response time to 50 milliseconds just by fixing N+1 queries.
+
+					How do you know if you have N+1 problems? Use Symfony's profiler in development. It shows you exactly how many database queries each request makes. If you're making dozens or hundreds of queries for a simple collection endpoint, you have an N+1 problem.
+
+					Make this a habit: whenever you add a relation to your API responses, check the profiler and make sure you're eager loading it.
+				</aside>
+			</section>
+
+			<section>
+				<h2>⚡ Performance Optimization</h2>
+				<h3 style="color: #fca130;">2. Use Serialization Groups to Reduce Payload</h3>
+				<pre><code class="language-php" data-trim>
+#[ApiResource(operations: [
+    new GetCollection(normalizationContext: ['groups' => ['book:list']]),
+    new Get(normalizationContext: ['groups' => ['book:detail']])
+])]
+				</code></pre>
+				<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; font-size: 0.85em;">
+					<div class="fragment" style="background: rgba(66, 175, 250, 0.15); padding: 15px; border-radius: 8px; border-left: 4px solid #42affa;">
+						<h4 style="margin: 0 0 10px 0; color: #42affa;">📋 List View</h4>
+						<p style="margin: 0;">Minimal data<br>(title, author name)</p>
+					</div>
+					<div class="fragment" style="background: rgba(73, 204, 144, 0.15); padding: 15px; border-radius: 8px; border-left: 4px solid #49cc90;">
+						<h4 style="margin: 0 0 10px 0; color: #49cc90;">📖 Detail View</h4>
+						<p style="margin: 0;">Full data<br>(description, reviews, etc.)</p>
+					</div>
+				</div>
+				<div class="fragment" style="margin-top: 15px; background: rgba(252, 161, 48, 0.15); padding: 12px; border-radius: 8px; text-align: center; font-size: 0.85em;">
+					<p style="margin: 0;">🚀 Reduces bandwidth & serialization time significantly!</p>
+				</div>
+				<aside class="notes">
+					Performance optimization number two: reduce your payload size with serialization groups.
+
+					Think about how your API is actually used. When clients fetch a list of books, they probably don't need the full text of every review, the complete description, publication history, and all metadata. They just need enough information to display a list: title, author, maybe a cover image.
+
+					But when they fetch a single book detail, THEN they need everything - the full description, all reviews, related books, purchase options, everything.
+
+					Look at this configuration. The GetCollection operation uses the 'book:list' serialization group. This might include just id, title, and author name. Lean and fast.
+
+					The Get operation uses 'book:detail', which includes everything - description, ISBN, reviews, publication date, you name it.
+
+					This has multiple benefits. First, bandwidth. If you're sending 50 books in a list, and each book's full payload is 5KB, that's 250KB. But if you send minimal payloads of 500 bytes each, that's only 25KB. That's a 10x reduction.
+
+					Second, serialization time. Serializing complex objects with deep relationships takes CPU time. The more you serialize, the longer it takes. Smaller payloads mean faster responses.
+
+					Third, client processing time. If a mobile app receives a 250KB JSON response, it takes time to parse. 25KB parses much faster, leading to a snappier user experience.
+
+					Make this a standard pattern: list endpoints return minimal data, detail endpoints return complete data.
+				</aside>
+			</section>
+			<section>
+				<h2>⚠️ Common Pitfalls to Avoid</h2>
+				<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; font-size: 0.75em;">
+					<div class="fragment" style="background: rgba(249, 62, 62, 0.15); padding: 15px; border-radius: 8px; border-left: 4px solid #f93e3e;">
+						<h3 style="margin: 0 0 10px 0; color: #f93e3e; font-size: 1em;">1. Over-Exposing Entities</h3>
+						<p style="margin: 5px 0;">❌ Don't expose every field by default</p>
+						<p style="margin: 5px 0;">✅ Use serialization groups explicitly</p>
+					</div>
+					<div class="fragment" style="background: rgba(252, 161, 48, 0.15); padding: 15px; border-radius: 8px; border-left: 4px solid #fca130;">
+						<h3 style="margin: 0 0 10px 0; color: #fca130; font-size: 1em;">2. Circular References</h3>
+						<pre style="margin: 5px 0; font-size: 0.85em;"><code class="language-php" data-trim>
+// Book → Author → Books → Author... ∞
+
+// Solution: Use different groups
+class Book {
+    #[Groups(['book:read'])]
+    private Author $author;
+}
+class Author {
+    #[Groups(['author:read'])]
+    private Collection $books;
+}
+						</code></pre>
+					</div>
+				</div>
+				<aside class="notes">
+					Now let's talk about common pitfalls. These are mistakes I see constantly, and they can cause serious problems.
+
+					Pitfall number one: over-exposing entities. When you first start with API Platform, it's tempting to just slap an ApiResource attribute on your entity and call it done. But this exposes every field by default. That's dangerous.
+
+					Maybe your User entity has a password hash, email verification token, or internal flags. Do you really want those in your API responses? Of course not. Always use serialization groups explicitly. Define exactly what should be readable and writable. Default-deny is safer than default-allow.
+
+					Pitfall number two: circular references. This is the classic beginner mistake and it will bite you hard if you're not careful.
+
+					Imagine you have a Book entity with an author relation, and an Author entity with a books collection. Without proper serialization groups, when you serialize a book, it includes the author. The author includes their books. Each book includes the author... infinite loop. Your API explodes.
+
+					The solution is using different serialization groups for each direction. When serializing a book with 'book:read', include the author. But when serializing an author with 'author:read', use a different group that doesn't include books back.
+
+					Think about your serialization as a tree, not a graph. Choose a direction and stick with it.
+				</aside>
+			</section>
+
+			<section>
+				<h2>⚠️ Security Pitfall</h2>
+				<h3 style="color: #f93e3e;">3. Not Implementing Proper Security</h3>
+				<pre><code class="language-php" data-trim>
+#[ApiResource(
+    security: "is_granted('ROLE_USER')",
+    operations: [
+        new Get(
+            security: "is_granted('VIEW', object)"
+        ),
+        new Delete(
+            security: "is_granted('DELETE', object)"
+        )
+    ]
+)]
+class Book { /* ... */ }
+				</code></pre>
+				<div class="fragment" style="margin-top: 15px; background: rgba(249, 62, 62, 0.15); padding: 12px; border-radius: 8px; text-align: center; font-size: 0.85em;">
+					<p style="margin: 0;">🔒 Apply security at resource AND operation levels + Use voters for complex logic</p>
+				</div>
+				<aside class="notes">
+					Pitfall number three: ignoring security. I've seen too many APIs go to production with inadequate security because developers assumed API Platform would handle it automatically.
+
+					It won't. You have to configure security explicitly.
+
+					Look at this example. At the resource level, we require ROLE_USER. This means all operations on books require authentication at minimum. Nobody can access books anonymously.
+
+					But that's just the first layer. At the operation level, we have finer-grained control. The Get operation checks "is_granted('VIEW', object)" - can this specific user view this specific book?
+
+					The Delete operation checks "is_granted('DELETE', object)" - can this user delete this particular book? This prevents users from deleting each other's books.
+
+					This is defense in depth. Broad security at the resource level, specific security at the operation level, and for complex rules, use Symfony's voter system.
+
+					The common mistake is assuming "if they can log in, they can do anything." That's not authorization, that's just authentication. You need both.
+
+					Make security a first-class concern. Think through every operation: who should be able to perform it? On which resources? Under what conditions?
+
+					Remember: security bugs are the worst kind of bugs. Get it right from the start.
+				</aside>
+			</section>
+			<section>
+							<h2>🧪 Testing Your API</h2>
+
+				<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; font-size: 0.85em;">
+					<div class="fragment" style="background: rgba(66, 175, 250, 0.15); padding: 15px; border-radius: 8px; border-left: 4px solid #42affa;">
+						<h4 style="margin: 0 0 10px 0; color: #42affa;">✅ What to Test</h4>
+						<ul style="margin: 0; padding-left: 20px; font-size: 0.95em;">
+							<li>Each operation (GET, POST, PUT, DELETE)</li>
+							<li>Validation constraints</li>
+							<li>Security rules</li>
+							<li>Edge cases</li>
+						</ul>
+					</div>
+					<div class="fragment" style="background: rgba(73, 204, 144, 0.15); padding: 15px; border-radius: 8px; border-left: 4px solid #49cc90;">
+						<h4 style="margin: 0 0 10px 0; color: #49cc90;">🔧 Testing Tips</h4>
+						<ul style="margin: 0; padding-left: 20px; font-size: 0.95em;">
+							<li>Use fixtures for consistent data</li>
+							<li>Test custom processors/providers</li>
+							<li>Test serialization groups</li>
+							<li>Test filtering & pagination</li>
+						</ul>
+					</div>
+				</div>
+				<div class="fragment" style="margin-top: 20px; background: rgba(255, 217, 61, 0.15); padding: 15px; border-radius: 8px; border-left: 4px solid #ffd93d;">
+					<p style="margin: 0; font-size: 0.9em;"><strong>💡 Pro tip:</strong> Use contract testing (OpenAPI validation) to ensure API matches documentation</p>
+				</div>
+				<aside class="notes">
+					Let me give you some concrete testing best practices.
+
+					On the left, what to test. First, test each operation type - GET, POST, PUT, DELETE. Each has different semantics and potential failure modes. Second, test your validation constraints - send invalid data and verify you get clear error messages. Third, test security rules - try to access resources as different users and verify the correct status codes. Fourth, test edge cases - empty collections, missing relations, boundary values.
+
+					On the right, testing tips. Use fixtures for consistent test data. This makes tests predictable and reproducible. Test your custom processors and providers in isolation and integrated. Test that serialization groups hide sensitive data. Test that filtering and pagination work correctly.
+
+				And here's a pro tip: use contract testing. Generate your OpenAPI specification and validate that your actual API responses match the spec. This ensures your documentation is always accurate.
+
+				Comprehensive testing gives you confidence. You can refactor without fear. You can add features knowing you haven't broken existing functionality. It's an investment that pays off every single day.
+
+				And with that, we've covered performance, common pitfalls, and testing best practices. These are the real-world lessons that will help you build production-ready APIs with API Platform.
+				</aside>
+			</section>
+		</section>
+			<section>
+				<h2>📚 Resources & Further Reading</h2>
+				<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px; font-size: 0.9em;">
+					<div class="fragment" style="background: rgba(66, 175, 250, 0.15); padding: 20px; border-radius: 8px; border-left: 4px solid #42affa;">
+						<h3 style="margin: 0 0 15px 0; color: #42affa; font-size: 1.1em;">📖 Documentation</h3>
+						<p style="margin: 8px 0;"><strong>API Platform:</strong><br><a href="https://api-platform.com/docs/" style="color: #42affa;">api-platform.com/docs</a></p>
+						<p style="margin: 8px 0;"><strong>Symfony Validator:</strong><br><a href="https://symfony.com/doc/current/validation.html" style="color: #42affa;">symfony.com/doc/validation</a></p>
+						<p style="margin: 8px 0;"><strong>OpenAPI Spec:</strong><br><a href="https://swagger.io/specification/" style="color: #42affa;">swagger.io/specification</a></p>
+					</div>
+					<div class="fragment" style="background: rgba(73, 204, 144, 0.15); padding: 20px; border-radius: 8px; border-left: 4px solid #49cc90;">
+						<h3 style="margin: 0 0 15px 0; color: #49cc90; font-size: 1.1em;">📚 Books & Community</h3>
+						<p style="margin: 8px 0;">💬 <strong>API Platform Community:</strong><br>Slack, GitHub discussions</p>
+						<p style="margin: 8px 0;">🌟 <strong>PHP Morocco Community</strong></p>
+					</div>
+				</div>
+					<aside class="notes">
+						If you want to dive deeper, here are the resources I recommend.
+
+						First and most important: the API Platform documentation at api-platform.com/docs. It's comprehensive, well-organized, and regularly updated. The team does an excellent job maintaining it. Whenever you're stuck, start there. It has guides for everything we've covered today and much more.
+
+						Second, the Symfony Validator documentation. Since API Platform uses Symfony's validator component extensively, understanding its capabilities will help you write better validation rules. There are dozens of built-in constraints you might not know about.
+
+						Third, for REST API design principles beyond API Platform, I recommend "REST API Design Rulebook" by Mark Massé. It's a short, practical book that covers REST fundamentals clearly. Great for team members who need to understand REST principles.
+
+						Fourth, familiarize yourself with the OpenAPI Specification. API Platform generates OpenAPI specs, so understanding the spec helps you customize your documentation effectively. The specification website has examples and explanations.
+
+						Finally, join the API Platform community. There's an active Slack workspace where you can ask questions and get help from other developers and the core team. GitHub discussions are also great for more in-depth technical questions. The community is friendly and helpful - don't hesitate to ask when you're stuck.
+
+						Remember, we all started somewhere. The community is there to help you learn and grow.
+					</aside>
+				</section>
+
+			<section>
+				<h1>🙏 Thank You!</h1>
+				<h2 style="color: #42affa;">💬 Questions?</h2>
+				<aside class="notes">
+					And that brings us to the end of our talk. Thank you so much for your attention!
+
+					I hope you've gained insights into how API Platform can transform the way you build REST APIs. Whether you're just starting with API Platform or you've been using it for a while, I hope the tips and patterns we've discussed today will help you build better, more maintainable APIs.
+
+					The beauty of API Platform really is that it makes the right thing easy. Good practices become the default. Security, validation, documentation, pagination - all the things that are tedious to implement manually become automatic. This lets you focus on what really matters: your business logic and delivering value to your users.
+
+					I'm happy to answer any questions you have - about REST API design, API Platform features, the tips and tricks we covered, or anything else related to building APIs. Whether it's a technical detail, architectural advice, or just "how would you handle X scenario" - fire away!
+
+					And if you think of questions later, don't hesitate to reach out. The API Platform community is always happy to help.
+
+					Thank you again, and happy coding!
+				</aside>
+			</section>
+
+			</div>
+		</div>
+
+		<script src="dist/reveal.js"></script>
+		<script src="plugin/notes/notes.js"></script>
+		<script src="plugin/markdown/markdown.js"></script>
+		<script src="plugin/highlight/highlight.js"></script>
+		<script type="module">
+
+
+			// Initialize Reveal.js
+			Reveal.initialize({
+				hash: true,
+				slideNumber: true,
+				progress: true,
+				history: true,
+				center: true,
+				transition: 'slide',
+
+				plugins: [ RevealMarkdown, RevealHighlight, RevealNotes ]
+			});
+		</script>
+	</body>
+</html>
